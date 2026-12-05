@@ -9,4 +9,3 @@ Open `Lab2A_L2.pjx` from this folder. Load four parts in each ramp and empty the
 
 No conveyor, barrier, material detector or diverter control is included. Configure the station for ramp loading before running. Sensor waits have no timeout.
 
-Pending: reload the whole application, run Check Syntax and check trajectories and grip/release in SRS before physical trials.
