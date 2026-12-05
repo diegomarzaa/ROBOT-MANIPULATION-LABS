@@ -1,169 +1,228 @@
-\documentclass[12pt]{article}
+\documentclass[11pt,a4paper]{article}
 \usepackage[english]{babel}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[letterpaper,top=1.5in,bottom=1in,right=2cm,left=2cm,headheight=60pt,headsep=0.7cm]{geometry}
-\usepackage{graphicx,fancyhdr,xcolor,booktabs,tabularx,array,listings}
+\usepackage[top=3.2cm,bottom=2.2cm,left=2cm,right=2cm,headheight=45pt,headsep=0.6cm]{geometry}
+\usepackage{graphicx,fancyhdr,xcolor}
 \usepackage[hidelinks]{hyperref}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{6pt}
+\setlength{\parskip}{3pt}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\includegraphics[width=2.2cm]{img/udglogo.png}}
-\fancyhead[C]{\small\textbf{Escola Politècnica Superior}\\IFRoS\\Robot Manipulation -- Lab 2B}
-\fancyhead[R]{\small Working draft}
+\fancyhead[L]{\includegraphics[width=1.8cm]{img/udglogo.png}}
+\fancyhead[C]{\small\textbf{Escola Polit\`ecnica Superior}\\IFRoS / MIRS\\Robot Manipulation}
+\fancyhead[R]{\small Lab 2B -- TX60\\Group A}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.5pt}
-\newcommand{\pending}[1]{\textcolor{blue!65!black}{[TODO: #1]}}
-\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,frame=single,showstringspaces=false}
+\newcommand{\todo}[1]{\textcolor{blue!60!black}{[To complete: #1]}}
+\newenvironment{compactitems}{\begin{list}{$\bullet$}{\setlength{\leftmargin}{1.2em}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\topsep}{4pt}}\raggedright}{\end{list}}
 \begin{document}
 \begin{center}
-{\LARGE\bfseries Lab 2B: Pick and Place with the Stäubli TX60}\\[8pt]
-{\large Assembly of a cylinder and piston}\\[6pt]
-\textbf{Students:} \pending{full names of all group members}\\
-\pending{student emails and group identifier}\\
-\textbf{Highest demonstrated level:} \pending{enter after validation}\\
-\textbf{Status:} all ten Cartesian points saved; simplified single-cycle Level 1 program prepared for validation. No complete-cycle result is claimed.
+{\LARGE\bfseries Assembly with the St\"aubli TX60}\\[6pt]
+{\large Lab 2B -- Group A}\\[6pt]
+Diego Marzá Fuertes \quad Mario López Honrubia\\
+Ismael Bentaleb Ezuitni \quad Antonio Jose Sandoval Hurtado\\[4pt]
+\textbf{Highest level demonstrated on the real robot: Level 3}
 \end{center}
 
-\section{Task and objectives}
-The task is to assemble a black piston inside a red cylinder using the Stäubli TX60 robot. At Level 1, the cylinder is taken from the dispenser, transferred to the assembly station, combined with a piston from the tray, and the assembly is deposited in the final ramp. Level 2 adds automatic cylinder feeding and four assembly cycles with placement in the assembled matrix. Level 3 adds detection of empty piston-tray positions and selection of an available piston.
-The first development milestone is a validated Level 1 cycle; higher levels will be documented only when implemented and demonstrated.
+\section{Task and setup}
+We used the St\"aubli TX60 with a pneumatic gripper to assemble a black piston inside a red cylinder. We programmed the robot in SRS 2019 using VAL3, following the three levels of the lab handout~[1] and the cell shown in Figure~\ref{fig:cell}.
 
-\section{Environment, tools and motion parameters}
-Development uses Stäubli Robotics Suite 2019 and the supplied TX60 cell. The application project requests controller version s6.8. The program is stored under \path{Controller-TX60/usr/usrapp/Lab2B/}.
-\pending{Add a labelled cell screenshot identifying dispenser, piston tray, assembly station, final ramp and matrix.}
+\begin{compactitems}
+\item \textbf{Level 1: Basic assembly.} The cylinder is taken from the dispenser and placed in the assembling station, the piston is taken from the piston source and inserted in it, and the assembly is placed in the final ramp.
+\item \textbf{Level 2: Continuous feeding.} The program controls the actuator of the dispenser to feed the cylinders, and four assemblies are placed in the assembled matrix.
+\item \textbf{Level 3: Continuous feeding with troubles.} Same as Level 2, but some positions of the piston source may be empty. The robot uses the presence sensor of the tool to find a piston and pick it.
+\end{compactitems}
 
-Two logical tools have been configured on the same physical gripper. Inspection of the saved application confirms that both transformations match the assignment:
-\begin{center}
-\small
-\begin{tabular}{lrrrrrr}
-\toprule
-Tool & X & Y & Z & RX & RY & RZ\\
-\midrule
-Lateral (cylinder) & 30 & 30 & 170 & -90 & 44 & -90\\
-Tip (piston) & -30 & -30 & 175 & 0 & 0 & -134\\
-\bottomrule
-\end{tabular}
-\end{center}
-Translations are in millimetres and rotations in degrees, relative to \texttt{flange}. Both tool definitions specify \texttt{io:valve1[0]} and opening/closing times of 1\,s.
-The lateral TCP is intended for handling cylinders, while the tip TCP is intended for picking and inserting pistons. Selecting a different logical tool changes the work-point reference, not the physical gripper. Both tools are defined relative to the unchanged flange and share the same output. The saved configuration has been checked; TCP alignment in the 3D view and physical I/O behavior remain to be validated.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\linewidth]{img/cell-elements.jpg}
+\caption{Assembly cell with the tool, cylinder dispenser, assembling station, assembled matrix, final ramp and piston source. Image from the lab handout~[1].}
+\label{fig:cell}
+\end{figure}
 
-After recovery, the saved nominal descriptor has velocity 30, acceleration 10 and deceleration 10, with blending disabled. The user's saved velocity of 30 was preserved. It meets the assignment's programmed velocity limit, while first trials also require MCP speed at 10\%. Translational and rotational limits remain at 99999; leave/reach remain 50/50 and do not control blending while it is off. A separate initial descriptor, \texttt{mInsertSpeed}, was added for precision segments: velocity 5, acceleration/deceleration 10, translational limit 10\,mm/s, rotational limit 10\,degrees/s, blending off. These settings still require motion validation.
-\pending{Review Cartesian limits and actual approach/insertion behavior before motion validation; record any subsequent parameter changes.}
+\section{Program}
+We built one separate application for each level, so that each one can be loaded and tested on its own. Level 1 has three programs, and Levels 2 and 3 split the sequence into one program per phase, so that \texttt{start} only shows the order of the process:
 
-\section{Program and variables}
-\subsection{Current implementation}
-The application implements one Level 1 cycle in three process routines. \texttt{moveCylinder} transfers the cylinder to the assembly station using \texttt{tLateral}; \texttt{insertPiston} picks and inserts the piston using \texttt{tTip}; \texttt{unloadAssembly} transfers the assembly to the ramp using \texttt{tLateral}. All ten process points have saved coordinates; their trajectories and grasp alignment still require validation.
+\begin{compactitems}
+\item \textbf{\texttt{start}:} L1 contains the whole sequence. In L2/L3 it prepares the application (mode, counters, matrix height check and calculation of the approaches), starts \texttt{physicalIO} in physical mode, moves to \texttt{jStart} and repeats the four phases below until the four assemblies are placed.
+\item \textbf{\texttt{feedCylinder}} (L2/L3): pushes a cylinder with the feeder and waits until it is ready to be picked.
+\item \textbf{\texttt{placeCylinder}} (L2/L3): picks the cylinder with \texttt{tLateral} and places it in the assembling station.
+\item \textbf{\texttt{insertPiston}} (L2/L3): picks a piston with \texttt{tTip}, inserts it in the cylinder and moves to the transit posture. In L3 it also searches for an available piston.
+\item \textbf{\texttt{placeInMatrix}} (L2/L3): picks the assembly with \texttt{tLateral} and places it in the next slot of the matrix.
+\item \textbf{\texttt{physicalIO}:} task that runs at the same time as the main program in physical mode. It continuously copies the sensors into the program variables and writes the feeder output, so the other programs only use variables.
+\item \textbf{\texttt{stop}:} ends the application, as explained in the safety section.
+\end{compactitems}
 
-\texttt{start} opens and clears the MCP page, displays a message and calls these three routines in order. It performs one cycle and finishes above the ramp. There are no run modes or readiness flags: starting the application directly requests the complete sequence. Debugger stepping and breakpoints are used for incremental simulation trials. \texttt{movej} is used between approach poses and \texttt{movel} for the straight approach/withdrawal segments. Each motion is followed by \texttt{waitEndMove()} before the next operation. Each process routine displays one phase message.
+In all of them, \texttt{cycleStep} and \texttt{putln} show on the MCP the phase that is running, so we can follow the program and see what the robot is waiting for.
 
-\texttt{stop} uses \texttt{resetMotion()} to cancel queued movements and displays a message; it preserves the gripper command rather than releasing a held part or returning automatically through an unverified path. This is not a complete fault-recovery strategy. Source listings are provided in Appendix~\ref{app:code}.
-\pending{Update this description as the program changes; explain the functions actually used.}
+As in the previous lab, the \texttt{simulation} flag decides how the sensor variables are connected. In simulation (\texttt{true}) the arm makes all the movements, but we change the sensor variables by hand when the program reaches each wait, and the gripper and pins are not accessed. In physical mode (\texttt{simulation=false}), \texttt{start} creates \texttt{physicalIO}, which reads the sensors into the same variables and writes the feeder output. The mode is stored in \texttt{physicalRun} at startup, so changing it requires restarting the application.
 
-\subsection{Variable inventory}
-\begin{tabularx}{\linewidth}{@{}l l X@{}}
-\toprule
-Name & Type & Current value and purpose\\
-\midrule
-\texttt{world} & frame & Zero translation and rotation; root reference for application geometry.\\
-\texttt{flange} & tool & Zero transformation; mechanical reference for tool definitions. Output: \texttt{io:valve1}; opening/closing times: zero.\\
-\texttt{mNomSpeed} & mdesc & Acceleration/velocity/deceleration 10/30/10, blending off. Saved nominal descriptor.\\
-\texttt{mInsertSpeed} & mdesc & Acceleration/velocity/deceleration 10/5/10; translational/rotational limits 10/10; blending off. Initial precision descriptor.\\
-\texttt{tLateral} & tool & One TCP relative to flange: (30,30,170,-90,44,-90). Cylinder handling; output valve1[0], opening/closing 1\,s.\\
-\texttt{tTip} & tool & One TCP relative to flange: (-30,-30,175,0,0,-134). Piston handling; same output and times.\\
-\texttt{jStart} & joint & Initial posture: (0,0,0,0,0,0) degrees. Records the upright starting configuration; a return trajectory is not validated merely by storing it.\\
-\texttt{jTransCylinder} & joint & Provisional transit posture: (-50,30,0,0,0,0) degrees. Prepares the direction towards the cylinder dispenser; it is not the grasp pose.\\
-\texttt{io} & library alias & Controller I/O library, automatically loaded; a project alias rather than a local variable.\\
-\bottomrule
-\end{tabularx}
+\begin{figure}[htbp]
+\centering
+\todo{insert a screenshot of the SRS 2019 workspace with the TX60 scene and the applications \texttt{Lab2B}, \texttt{Lab2B\_IsmaL2} and \texttt{Lab2B\_L3} in Cell Explorer.}
+\caption{SRS 2019 workspace with the TX60 scene and the separate L1, L2 and L3 applications.}
+\label{fig:srs}
+\end{figure}
 
-Both tools and both joint variables contain one element (index 0). All ten Cartesian points below are single-element data relative to \texttt{world}, with ssame/esame/wsame configuration. The table reflects the saved coordinates after teaching and adjustment.
-\begin{center}
-\small
-\begin{tabular}{lrrr}
-\toprule
-Point & X (mm) & Y (mm) & Z (mm)\\
-\midrule
-\texttt{pCylApproach} & 357.676 & -328.939 & -125.147\\
-\texttt{pCylPick} & 364.550 & -332.912 & -302.951\\
-\texttt{pAsmApproach} & 565.669 & -19.399 & -153.238\\
-\texttt{pAsmCylinder} & 573.213 & -23.759 & -348.374\\
-\texttt{pPistonApproach} & 377.781 & 198.193 & -223.981\\
-\texttt{pPistonPick} & 377.781 & 182.998 & -351.545\\
-\texttt{pInsertApproach} & 571.791 & -26.419 & -210.785\\
-\texttt{pInsert} & 571.791 & -30.784 & -337.948\\
-\texttt{pRampApproach} & 712.098 & 198.801 & -66.393\\
-\texttt{pRampPlace} & 687.482 & 189.967 & -191.070\\
-\bottomrule
-\end{tabular}
-\end{center}
-The piston and insertion points are used with \texttt{tTip}; the cylinder, assembly and ramp points are used with \texttt{tLateral}. Stored coordinates alone do not demonstrate collision-free motion or successful assembly. \texttt{jStart} remains a reference posture and is not called by the current cycle.
+\subsection{Motion and gripper}
+We handle each object in the same way: \texttt{movej} to an approach above it, \texttt{movel} straight down to the working position, close or open the gripper and \texttt{movel} back up. \texttt{waitEndMove()} after every movement makes sure that the gripper only changes state once the robot has stopped. \texttt{open()} and \texttt{close()} already wait for the 1\,s of the tool, so we add no extra delay; in simulation we use \texttt{delay()} instead.
 
-No local numeric or boolean control variables are needed. Tool commands use the configured io library output. The program does not include automatic repetition or sensor-based part detection.
+As in the handout~[1], the gripper has two points of grip, so we use two tools on the same gripper: \texttt{tLateral} for the cylinder and the final assembly, and \texttt{tTip} for the piston. Both share the output \texttt{io:valve1[0]}, and we always use the same tool to convert a position and to move to it.
 
-\pending{For every added variable state type, size, parent frame/tool, units, value, role and where it is read or modified. Explain I/O links and polarity.}
-
-\subsection{Motion sequence and decisions}
-\pending{Add a flowchart or pseudocode for the highest implemented level. Explain approach, grasp, withdrawal, transfer, insertion, release and final placement. Justify movej/movel, tool/frame selection, synchronization and sensor waits.}
-\pending{Explain stop/recovery behavior, missing-part handling, exhausted tray and dispenser timeout as applicable.}
-
-\section{Validation and results}
-Saved-file inspection confirms the tool definitions, two joint postures, all ten nonzero process points and motion descriptors. The recovery files passed the installed s6.8 XML schemas for data, project and program containers; project references were also checked. On 18 October 2026, SRS showed 0 errors and 0 warnings for an earlier version. That earlier result does not certify the current simplified program: a fresh VAL3 syntax check is pending. Emulator execution, collision checks, physical execution and cycle times have \emph{not} been verified in this report.
-
-\begin{tabularx}{\linewidth}{@{}l X l@{}}
-\toprule
-Check & Evidence to collect & Status\\
-\midrule
-Syntax & Fresh VAL3 check after simplification & Pending\\
-File structure & Installed s6.8 XML schemas and project references & Checked\\
-Tool definitions & Saved values match assignment & Checked\\
-Motion settings & Saved 10/30/10; blending off & Checked\\
-TCP and points & 3D alignment and approach/retreat checks & Pending\\
-Simulation & Complete cycle, trajectory and collision review & Pending\\
-I/O & Gripper/feeder behavior and sensor confirmations & Pending\\
-Level reached & Video and demonstrated behavior & Pending\\
-Performance & Cycle count, failures and cycle time & Pending\\
-Real robot & Laboratory demonstration after teacher review & Pending\\
-\bottomrule
-\end{tabularx}
-\pending{Replace pending entries with measured outcomes, date, conditions and evidence. Distinguish simulation from real execution.}
-
-\section{Performance video}
-\textbf{Mandatory for submission:} include a working link to the robot-performance video for the highest reached level, with the students appearing in the video.
-\begin{quote}
-\pending{Insert final video URL as a clickable link and a readable URL.}
+\noindent\begin{minipage}{\linewidth}
+\textbf{Common sequence:}
+\begin{quote}\small\ttfamily\setlength{\parskip}{0pt}
+Pick the cylinder (tLateral); place it in the station\par
+Pick a piston (tTip); insert it in the cylinder and release it\par
+Move to the transit posture jAssemblyMove\par
+Pick the assembly (tLateral) from the station\par
+Place it in the final ramp (L1) or in the matrix (L2/L3)
 \end{quote}
-\pending{Identify level, participants and relevant timestamps. Verify evaluator access.}
-For Lab 2B, the supplied submission instructions state that reaching a higher level removes the need to submit the lower levels separately.
+\end{minipage}
 
-\section{Individual contributions and discussion}
-\begin{tabularx}{\linewidth}{@{}l X X@{}}
-\toprule
-Student & Personal work & Evidence / explanation\\
-\midrule
-\pending{Name} & \pending{specific tasks} & \pending{commits, tests, demonstration}\\
-\pending{Name} & \pending{specific tasks} & \pending{commits, tests, demonstration}\\
-\bottomrule
-\end{tabularx}
-\pending{Discuss actual results, limitations, design tradeoffs and improvements. Each member should be able to explain the application and answer demonstration questions. Optional: suggestions for laboratory sessions.}
+\subsection{Level 1: Basic assembly}
+We place one cylinder in the dispenser and one piston in the first position of the piston source before starting, with the station empty. The program opens the gripper, waits for \texttt{cylinderPresent=true} and runs the common sequence once, finishing above the final ramp. It does not feed cylinders or search for pistons, so it only uses the cylinder sensor and the gripper.
 
-\section{Submission check}
-The final PDF must contain the report, the video link, and the program plus detailed variable explanations. All three components are mandatory. Include all group members' full names; one representative may upload the submission.
-The supplied Lab 2B criteria award 2/10, 4/10 and 6/10 for Levels 1, 2 and 3 respectively under the level-reached component; these are not three values to add together. Other criteria include personal work, demonstration questions, application explanation, and program/report quality.
-\pending{Before submission remove all TODO markers and replace draft claims with verified evidence.}
+\subsection{Level 2: Continuous feeding}
+Level 2 repeats the sequence four times. \texttt{placedCount} counts the finished assemblies, and \texttt{partIndex} selects the piston and the destination in the matrix.
 
+Before each assembly, \texttt{feedCylinder} pushes a cylinder with the actuator of the dispenser and returns it to its initial position. The program waits for the retracted sensor (\texttt{bIn15}) and, if \texttt{bIn2} does not detect a cylinder, extends the actuator with \texttt{bOut10}, waits for the extended sensor (\texttt{bIn14}), retracts it and waits again for \texttt{bIn15} and for \texttt{cylinderPresent=true}, which tells the robot that the cylinder is ready to be picked. If a cylinder is already there, it does not push another one. After the robot picks it up, the program waits for the sensor to turn off before the next feeding.
+
+We load the four pistons and leave the matrix empty before starting. All the positions are taught as joint values, with no offsets: the four matrix destinations are four taught pairs, used in order. The only calculated positions are the piston approaches, which \texttt{start} obtains 60\,mm above each taught pickup. The counter increases after the robot releases the assembly and withdraws, and when it reaches four the program retracts the feeder and ends, even if \texttt{bIn2} still detects a cylinder.
+
+\noindent\begin{minipage}{\linewidth}
+\textbf{Pseudocode:}
+\begin{quote}\small\ttfamily\setlength{\parskip}{0pt}
+Select mode; reset counters; prepare I/O\par
+Check the matrix heights; calculate the piston approaches\par
+Open the gripper; move to jStart\par
+While placedCount < 4:\par
+\hspace*{1em}partIndex = placedCount\par
+\hspace*{1em}feedCylinder; placeCylinder\par
+\hspace*{1em}insertPiston (pick piston partIndex, insert, withdraw)\par
+\hspace*{1em}placeInMatrix (pick assembly, place in slot partIndex)\par
+\hspace*{1em}Add one to placedCount\par
+Retract the feeder and end
+\end{quote}
+\end{minipage}
+
+\subsection{Level 3: Continuous feeding with troubles}
+Level 3 keeps the Level 2 loop and only changes how \texttt{insertPiston} picks the piston. In each assembly, the program checks the four positions of the piston source in order, starting from 0, and picks the first one where the tool sensor \texttt{bIn0} detects a piston. For each position, the robot goes to a check approach, moves down to a sensing pose that we taught with the sensor in front of the piston, waits 0.15\,s for the input to update and stores the reading in \texttt{pistonFound} before moving again, because the sensor stops seeing the piston as soon as the robot moves away. If the position is empty, it goes directly to the next one; if not, it goes up to the check approach, moves to the pick approach, goes down, closes \texttt{tTip} and withdraws.
+
+If the four positions are empty, the robot goes up, shows a message asking for a refill, waits 2\,s and starts again from position 0. Meanwhile, the cylinder stays in the station and nothing is counted. \texttt{pistonIndex} is independent of \texttt{partIndex}, so skipping an empty position does not skip a destination of the matrix. Figure~\ref{fig:level3-flow} shows the search.
+
+\noindent\begin{minipage}{\linewidth}
+\textbf{Pseudocode of \texttt{insertPiston}:}
+\begin{quote}\small\ttfamily\setlength{\parskip}{0pt}
+Open the gripper; pistonFound = false\par
+While no piston was found:\par
+\hspace*{1em}For pistonIndex = 0 to 3, until a piston is found:\par
+\hspace*{2em}Go to the check approach; move down to the sensing pose\par
+\hspace*{2em}Wait 0.15 s; store bIn0 in pistonFound\par
+\hspace*{1em}If all were empty: go up, ask for a refill, wait 2 s\par
+Go to the pick approach; move down; close tTip; withdraw\par
+Insert the piston, release it and withdraw; move to jAssemblyMove
+\end{quote}
+\end{minipage}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{img/level3-flowchart.pdf}
+\caption{Level 3 piston search, pickup and assembly sequence.}
+\label{fig:level3-flow}
+\end{figure}
+
+\section{Parameters and data}
+The two tools are defined relative to \texttt{flange}, with the values given in the handout~[1] (mm and degrees): \texttt{tLateral = (30, 30, 170, -90, 44, -90)} and \texttt{tTip = (-30, -30, 175, 0, 0, -134)}. Both use \texttt{io:valve1[0]} with opening and closing times of 1\,s. The handout lists \texttt{bOut0} as the gripper output, but our tools use \texttt{valve1}, which is the output that the pendant also operates, so we only control the gripper with \texttt{open()} and \texttt{close()} and \texttt{physicalIO} never writes it.
+
+\begin{compactitems}
+\item \textbf{Positions:} the application works in \texttt{world}, with zero translation and rotation. We taught all the positions as joint values on the robot (values in the \texttt{.dtx} files of the repository), and \texttt{start} calculates the piston approaches (and, in L3, the check approaches) 60\,mm above the taught positions with \texttt{jointToPoint} and \texttt{pointToJoint}.
+\item \textbf{Speed:} the handout limits the programmed velocity to 30~[1], so \texttt{mNomSpeed} uses 30 for the \texttt{movej} between approaches, \texttt{mApproachSpeed} 27 for the straight entries and withdrawals, and \texttt{mInsertSpeed} 20 for the insertion, with blending off and acceleration and deceleration 10. We also limit the Cartesian speed of the last two (300 and 100\,mm/s).
+\item \textbf{Timing:} gripper 1\,s; L3 waits 0.15\,s before reading \texttt{bIn0} and 2\,s between searches of an empty tray.
+\end{compactitems}
+
+At first we inserted the piston with \texttt{movel}, but the straight path passed close to a singularity of the arm. We taught the insertion again with the equivalent wrist configuration and used \texttt{movej} for the approach, insertion and withdrawal in L3.
+
+\subsection{Variables and I/O}
+The I/O follows the handout~[1]: \texttt{bIn2} (cylinder ready), \texttt{bIn14}/\texttt{bIn15} (feeder extended/retracted), \texttt{bOut10} (extend or retract the feeder) and \texttt{bIn0} (presence in front of the tool, used in L3 and not a grip sensor).
+\begin{compactitems}
+\item \textbf{Mode:} booleans \texttt{simulation}, \texttt{physicalRun} and \texttt{ioReady} (first I/O update done).
+\item \textbf{Sensors and feeder:} booleans \texttt{cylinderPresent}, \texttt{feederExtended}, \texttt{feederRetracted} and, in L3, \texttt{pistonPresent}; boolean \texttt{feederExtend} commands \texttt{bOut10}. In L3, \texttt{pistonFound} stores the check and \texttt{pistonChecked} confirms it by hand in simulation.
+\item \textbf{Counters:} numeric \texttt{placedCount} (finished assemblies), \texttt{partIndex} (current piston and destination, 0--3) and \texttt{pistonIndex} (position being checked in L3), reset at startup.
+\item \textbf{Parameters:} numeric \texttt{pistonLift} and \texttt{checkLift}, 60\,mm.
+\item \textbf{Status:} numeric \texttt{cycleStep} stores the current phase for the MCP messages (10--13 feeding, 20--30 cylinder, 40--43 piston search, 50 insertion, 55 transit, 60--75 assembly and matrix, 100 end, -1 stop).
+\item \textbf{Positions and motion:} \texttt{joint} variables \texttt{jStart}, \texttt{jCylinderPick}, \texttt{jCylinderPlace}, \texttt{jPistonPick}, \texttt{jPistonInsert}, \texttt{jAssemblyMove}, \texttt{jMatrix}, \texttt{jPistonCheck} and \texttt{jCheckApproach} (L1 uses \texttt{jRampPlace} instead of the matrix); frame \texttt{world}; tools \texttt{flange}, \texttt{tLateral} and \texttt{tTip}; and \texttt{mdesc} variables \texttt{mNomSpeed}, \texttt{mApproachSpeed} and \texttt{mInsertSpeed}.
+\end{compactitems}
+The even elements of \texttt{jPistonPick} and all of \texttt{jCheckApproach} are zeros in the data file because \texttt{start} fills them at startup. The local variables of \texttt{start} are one numeric index and several \texttt{point} variables used only for these calculations.
+
+\section{Safety and limitations}
+The approaches keep the tool above the objects, with straight movements down and up near each one. This worked well on the real robot except at one point where a non-optimal position makes the robot leave this pattern for a moment (see Section~\ref{sec:improvements}). Before moving, \texttt{start} checks in L2/L3 that each matrix approach is above its placement and that the calculated approaches have a solution, but this only compares heights and does not detect collisions. As the handout asks~[1], we keep the programmed velocity below 30 and start with the MCP override at 10\%.
+
+\texttt{stop} kills \texttt{physicalIO}, cancels the movements and retracts the feeder, but keeps the gripper as it was so that no part is dropped, and the robot does not return automatically. Before restarting, the matrix must be empty, because the counters are reset and the program does not remember which positions were filled.
+
+The sensor waits have no timeouts, so a missing signal leaves the program waiting. There is no grip sensor and the insertion is by position, so a lost part or an incomplete insertion would not be detected. The feeding sequence is our own, since the handout does not describe it, and it worked on the real robot. The gripper can trap fingers and has no safety, so we operate it with care.
+
+\section{Execution results}
+Level 3 was demonstrated on the real robot.
+
+Simulation video of Level 1: \todo{link}.\\
+Simulation video of Level 2: \todo{link}.\\
+Simulation video of Level 3: \todo{link}.\\
+Real robot video (Level 3): \href{https://ugirona-my.sharepoint.com/:v:/g/personal/u6120632_udg_edu/IQB0-cyTFBW2Qpe8Q7WLH_KqAZvhWM6CXKhk72QCg4W5nkk?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0\&e=b5H5iD}{Level 3 real-robot video}.
+
+\todo{record the result of Check Syntax for L1, L2 and L3, the cycle time if measured, and any failure observed during the tests.}
+
+\section{Improvements}\label{sec:improvements}
+On the real robot we found three movements that could be improved.
+
+The first is in the insertion. Between the approach above the cylinder and the position inside the red cylinder, the robot does not move in a straight line: it follows a curved path to avoid a singularity. A better solution would be to choose the insertion positions and the wrist configuration so that the vertical entry is a straight \texttt{movel} that does not pass near the singularity.
+
+The second is a position that is not optimal. When the robot goes from the piston pickup to the approach above the assembling station, it makes an unusual turn to reach it, which makes the movement longer and slower than needed. We would fix it by teaching that approach again with a configuration closer to the pickup, or by adding an intermediate position to guide the path.
+
+The third is in the piston search of Level 3. When a position is empty, the robot goes up to the check approach of the next position and then moves down diagonally to its sensing pose, which wastes time. It would be more efficient to move directly from one sensing pose to the next one, without passing through the approach above the next position.
+
+\begin{thebibliography}{1}
+    \bibitem{lesson} Robot Manipulation, \emph{Pick and Place with the St\"aubli TX60}, lab handout, sections 2--4.
+    \end{thebibliography}
+
+\clearpage
 \appendix
-\section{Current VAL3 source}\label{app:code}
-These listings reflect the simplified single-cycle program. Refresh them when the application changes; the editable source of truth remains the SRS project. Starting the application requests the complete Level 1 sequence.
-\subsection{\texttt{start}}
-\lstinputlisting{code/start.val3}
-\subsection{\texttt{stop}}
-\lstinputlisting{code/stop.val3}
-\subsection{\texttt{moveCylinder}}
-\lstinputlisting{code/moveCylinder.val3}
-\subsection{\texttt{insertPiston}}
-\lstinputlisting{code/insertPiston.val3}
-\subsection{\texttt{unloadAssembly}}
-\lstinputlisting{code/unloadAssembly.val3}
+\section{VAL3 programs}
+The VAL3 code is in our GitHub repository.
+
+\subsection{Level 1: Basic assembly}
+Application \texttt{Lab2B}:
+\begin{compactitems}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B/start.pgx}{\texttt{start.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B/physicalIO.pgx}{\texttt{physicalIO.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B/stop.pgx}{\texttt{stop.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B/Lab2B.dtx}{\texttt{Lab2B.dtx}}
+\end{compactitems}
+
+\subsection{Level 2: Continuous feeding}
+Application \texttt{Lab2B\_IsmaL2}:
+\begin{compactitems}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_IsmaL2/start.pgx}{\texttt{start.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_IsmaL2/feedCylinder.pgx}{\texttt{feedCylinder.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_IsmaL2/placeCylinder.pgx}{\texttt{placeCylinder.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_IsmaL2/insertPiston.pgx}{\texttt{insertPiston.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_IsmaL2/placeInMatrix.pgx}{\texttt{placeInMatrix.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_IsmaL2/physicalIO.pgx}{\texttt{physicalIO.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_IsmaL2/stop.pgx}{\texttt{stop.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_IsmaL2/Lab2B_IsmaL2.dtx}{\texttt{Lab2B\_IsmaL2.dtx}}
+\end{compactitems}
+
+\subsection{Level 3: Continuous feeding with troubles}
+Application \texttt{Lab2B\_L3}:
+\begin{compactitems}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_L3/start.pgx}{\texttt{start.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_L3/feedCylinder.pgx}{\texttt{feedCylinder.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_L3/placeCylinder.pgx}{\texttt{placeCylinder.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_L3/insertPiston.pgx}{\texttt{insertPiston.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_L3/placeInMatrix.pgx}{\texttt{placeInMatrix.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_L3/physicalIO.pgx}{\texttt{physicalIO.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_L3/stop.pgx}{\texttt{stop.pgx}}
+\item \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/blob/main/Lab\%202B\%20Pick\%20and\%20Place\%20w\%20TX60/sim_tx60/Entorn_TX60/Controller-TX60/usr/usrapp/Lab2B_L3/Lab2B_L3.dtx}{\texttt{Lab2B\_L3.dtx}}
+\end{compactitems}
 \end{document}
