@@ -3,7 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[top=3.2cm,bottom=2.2cm,left=2cm,right=2cm,headheight=45pt,headsep=0.6cm]{geometry}
-\usepackage{graphicx,fancyhdr,xcolor}
+\usepackage{graphicx,fancyhdr,xcolor,float}
 \usepackage[hidelinks]{hyperref}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{3pt}
@@ -199,9 +199,47 @@ When the application stops, \texttt{stop} cancels the remaining movements and tu
 The current sequence uses sensor waits without timeouts and fixed delays for the station actuators, so a missing signal can leave it waiting and a delay alone does not confirm that a sorting actuator reached its position. There are also two timing limits in L3: a ramp pulse can be missed if it begins and ends during the 0.4\,s barrier opening, and the main task can read the previous material value because the I/O task updates presence before the inductive reading. Grip is checked at pickup, but a part lost during transfer could still be counted at the end.
 
 \section{Execution results}
-Level 3 was demonstrated on the real robot, and its operation in simulation is available in the \href{https://ugirona-my.sharepoint.com/:v:/g/personal/u6120632_udg_edu/IQCCHUXZbpDZQJx1GxVThgnPAUpKyrIblhpKYQN-_18FjhU?e=oOMlbG}{Level 3 simulation video}. \todo{add the real-execution video and check that the teacher can open both links.}
+We reached \textbf{Level 3} as our highest demonstrated level. Below are the recorded videos and final matrix configurations obtained after completing each level.
 
-The syntax check shows zero errors for L1 and L2, so the compiler accepts both programs. We still need to test them in simulation to check the paths and make sure the robot picks up and places the parts as expected. \todo{record the L1/L2 simulation results and videos, and repeat Check Syntax after further code changes.}
+\subsection*{Level 1: Basic classification}
+In simulation, the robot successfully picked one non-metallic cylinder and one metallic cylinder from their respective ramps and placed them into the two taught reference slots (slots 0 and 4).
+\begin{compactitems}
+\item \textbf{Video:} \href{https://ugirona-my.sharepoint.com/:v:/r/personal/u6120632_udg_edu/Documents/IFRoS/FIRST%20YEAR/FIRST%20SEMESTER/ROBOT%20MANIPULATION/LABS/LAB2/Video_Level_1.mp4?d=wd20cdc91928245909bf2ba7d7667e515&csf=1&web=1&e=Ohyetx&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D}{Level 1 simulation video}.
+\end{compactitems}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{img/Photo_Level_1_Completed.jpeg}
+\caption{Final matrix state after completing Level 1.}
+\label{fig:res-l1}
+\end{figure}
+
+\subsection*{Level 2: Continuous feeding}
+In simulation, the program alternated between both ramps across four columns, placing all eight cylinders in the order \texttt{0, 4, 1, 5, 2, 6, 3, 7} without path collisions or inverse kinematics errors.
+\begin{compactitems}
+\item \textbf{Video:} \href{https://ugirona-my.sharepoint.com/:v:/g/personal/u6120632_udg_edu/IQAcgNQbzc01So9gs37PRRl1AV7A4iqo-kxXy3KLDdy8c5I?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&e=fixlPp}{Level 2 simulation video}.
+\end{compactitems}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{img/Photo_Level_2_Completed.jpeg}
+\caption{Final matrix state after completing Level 2.}
+\label{fig:res-l2}
+\end{figure}
+
+\subsection*{Level 3: Continuous feeding with automated classification}
+Level 3 was validated both in simulation and on the physical TS60 workcell. Starting from a mixed stack in the source tower, the station detected, classified, and routed the cylinders down the corresponding ramps while the robot filled all four slots per material and left excess parts in the ramps.
+\begin{compactitems}
+\item \textbf{Simulation video:} \href{https://ugirona-my.sharepoint.com/:v:/r/personal/u6120632_udg_edu/Documents/IFRoS/FIRST%20YEAR/FIRST%20SEMESTER/ROBOT%20MANIPULATION/LABS/LAB2/Video_Level_3.mp4?d=w3d6520df2932405f9e7fb7588540bb4a&csf=1&web=1&e=h5AaBL&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D}{Level 3 simulation video}.
+\item \textbf{Real robot video:} \href{https://ugirona-my.sharepoint.com/:v:/g/personal/u6120632_udg_edu/IQAMbcK9J5oeT5LstmS_46UMASDzMLCtRlCdKZOnxiN1nOs?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&e=K7CSR3}{Level 3 real execution video}.
+\end{compactitems}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{img/Photo_Level_3_Completed.jpeg}
+\caption{Final matrix state after completing Level 3.}
+\label{fig:res-l3}
+\end{figure}
 
 \section{Improvements}
 The first improvement would be to keep a record of the ramp sensor signal until the main task reads it, and to wait for a stable material reading after a part is detected. This would help avoid the timing problems described above. We would then use the sorting actuator end switches, add time limits to the sensor waits and check that the robot still holds the part before releasing it. These changes would be made in the station and I/O code, while keeping the same pickup and placement routine for all three levels.
@@ -212,21 +250,14 @@ The first improvement would be to keep a record of the ramp sensor signal until 
 
 \clearpage
 \appendix
-\section{VAL3 programs}
-\todo{Insert the final, checked code after the applications are finished.}
+\section{VAL3 Source Code Repository}
+The complete VAL3 source code (\texttt{.pjx}, \texttt{.pgx}, and \texttt{.dtx} files) and the SRS simulation environment are hosted on GitHub. Each level can be accessed directly through the following links:
 
-\subsection{Level 1: start}
-\todo{Level 1 main program.}
+\begin{compactitems}
+\item \textbf{Main Lab 2A Workspace:} \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/tree/main/Lab\%202A\%20Pick\%20and\%20Place\%20w\%20TS60}{Lab 2A Pick and Place w TS60}
+\item \textbf{Level 1 (\texttt{Lab2A\_L1}):} \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/tree/7099ecedbb9b9b738d8d3e738ff09b8407edefed/Lab\%202A\%20Pick\%20and\%20Place\%20w\%20TS60/sim_ts60/Entorn_TS60/Controller-TS60/usr/usrapp/Lab2A_L1}{GitHub -- Level 1 Application}
+\item \textbf{Level 2 (\texttt{Lab2A\_L2}):} \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/tree/d592fb94c7c5a06963f65d000dd48540a6176823/Lab\%202A\%20Pick\%20and\%20Place\%20w\%20TS60/sim_ts60/Entorn_TS60/Controller-TS60/usr/usrapp/Lab2A_L2}{GitHub -- Level 2 Application}
+\item \textbf{Level 3 (\texttt{Lab2A\_L3}):} \href{https://github.com/diegomarzaa/ROBOT-MANIPULATION-LABS/tree/6fea03b1baef758b485a547d4c6e7de47d2522c9/Lab\%202A\%20Pick\%20and\%20Place\%20w\%20TS60/sim_ts60/Entorn_TS60/Controller-TS60/usr/usrapp/Lab2A_L3}{GitHub -- Level 3 Application}
+\end{compactitems}
 
-\subsection{Level 2: start}
-\todo{Level 2 main program.}
-
-\subsection{Levels 1 and 2: shared routines}
-\todo{Final pickAndPlace, physicalIO and stop programs.}
-
-\subsection{Level 3: start}
-\todo{Level 3 main program.}
-
-\subsection{Level 3: supporting routines}
-\todo{Final pickAndPlace, physicalIO and stop programs.}
 \end{document}
