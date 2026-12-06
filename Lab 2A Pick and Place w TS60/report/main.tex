@@ -26,7 +26,7 @@ Ismael Bentaleb Ezuitni \quad Antonio Jose Sandoval Hurtado\\[4pt]
 \end{center}
 
 \section{Task and setup}
-We used the St\"aubli TS60 with a suction pad to move metallic and non-metallic cylinders from two ramps to separate groups on a matrix. We programmed the robot in SRS 2019 using VAL3, following the three levels in the lab handout~[1] and the cell shown in Figure~\ref{fig:cell}.
+We used the St\"aubli TS60 with a suction pad to move metallic and non-metallic cylinders from two ramps to separate groups on a matrix. We programmed the robot in SRS 2019 using VAL3. Figure~\ref{fig:cell} shows the cell.
 
 \begin{compactitems}
 \item \textbf{Level 1: Basic classification.} We load one cylinder by hand into each ramp. The robot places both cylinders in the matrix.
@@ -37,7 +37,7 @@ We used the St\"aubli TS60 with a suction pad to move metallic and non-metallic 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.65\linewidth]{img/cell-elements.png}
-\caption{Classification station, suction tool and destination matrix. Image from the lab handout~[1].}
+\caption{Classification station, suction tool and destination matrix.}
 \label{fig:cell}
 \end{figure}
 
@@ -190,7 +190,7 @@ The pickup approaches keep the same J1, J2 and J4 values and raise J3 to 100\,mm
 \texttt{targetPose} is a local \texttt{pointRs} for geometry calculations. L2/L3 also have local numeric \texttt{rowIndex}, \texttt{columnIndex} and \texttt{targetIndex}. All have size 1. The alias \texttt{io} loads the controller I/O library. L3 leaves \texttt{bIn3} and sorting actuator end switches \texttt{bIn5--bIn8} unused.
 
 \section{Safety and limitations}
-The approach positions keep the tool above the parts while it moves between the ramp and the matrix, with straight movements down and back up near each part. We also use a high home position, but we still need to check the complete paths through the cell because reaching the correct position does not mean that the path is safe. The saved program velocity is 10; the lab instructions set a maximum programmed velocity of 30 and ask us to start with the MCP speed override at 10\%~[1].
+The approach positions keep the tool above the parts while it moves between the ramp and the matrix, with straight movements down and back up near each part. We also use a high home position, but we still need to check the complete paths through the cell because reaching the correct position does not mean that the path is safe. The programmed velocity is 10. For the first run, set the MCP speed override to 10\% and keep the programmed velocity at or below 30.
 
 When the application stops, \texttt{stop} cancels the remaining movements, turns off the air blow and leaves the vacuum output unchanged. L3 also stops the conveyor and closes the barrier to hold back the next parts. Before starting again, the matrix must be empty because the program starts from its initial destinations each time.
 
@@ -229,10 +229,6 @@ We demonstrated Level 3 on the physical TS60. The links below include that run a
 
 \section{Improvements}
 The first improvement would be to keep a record of the ramp sensor signal until the main task reads it, and to wait for a stable material reading after a part is detected. These changes would reduce the risk of missing a ramp pulse or using the previous material reading. We would then use the sorting actuator end switches, add time limits to the sensor waits and check that the robot still holds the part before releasing it. These changes would be made in the station and I/O code, while keeping the same pickup and placement routine for all three levels.
-
-\begin{thebibliography}{1}
-    \bibitem{lesson} Robot Manipulation, \emph{Pick and Place with the St\"aubli TS60}, lab handout, sections 2--4.
-    \end{thebibliography}
 
 \clearpage
 \appendix

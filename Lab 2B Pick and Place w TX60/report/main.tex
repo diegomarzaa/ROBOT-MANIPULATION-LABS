@@ -3,7 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[top=3.2cm,bottom=2.2cm,left=2cm,right=2cm,headheight=45pt,headsep=0.6cm]{geometry}
-\usepackage{graphicx,fancyhdr,xcolor}
+\usepackage{graphicx,fancyhdr,xcolor,float}
 \usepackage[hidelinks]{hyperref}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{3pt}
@@ -25,7 +25,7 @@ Ismael Bentaleb Ezuitni \quad Antonio Jose Sandoval Hurtado\\[4pt]
 \end{center}
 
 \section{Task and setup}
-We used the St\"aubli TX60 to fit black pistons into red cylinders. We wrote the VAL3 programs in SRS 2019 and used the application's \textit{Data} view to enter the poses, tool settings and motion parameters. Figure~\ref{fig:cell} shows the cell, and the handout~[1] defines the three levels.
+We used the St\"aubli TX60 to fit black pistons into red cylinders. We wrote the VAL3 programs in SRS 2019 and used the application's \textit{Data} view to enter the poses, tool settings and motion parameters. Figure~\ref{fig:cell} shows the cell.
 
 \begin{compactitems}
 \item \textbf{Level 1: Basic assembly.} The robot takes one cylinder from the dispenser and one piston from the tray, assembles them at the station and drops the assembly onto the final ramp.
@@ -36,7 +36,7 @@ We used the St\"aubli TX60 to fit black pistons into red cylinders. We wrote the
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.75\linewidth]{img/cell-elements.jpg}
-\caption{Assembly cell with the tool, cylinder dispenser, assembling station, assembled matrix, final ramp and piston source. Image from the lab handout~[1].}
+\caption{Assembly cell with the tool, cylinder dispenser, assembling station, assembled matrix, final ramp and piston source.}
 \label{fig:cell}
 \end{figure}
 
@@ -127,7 +127,7 @@ Insert the piston, release it and withdraw; move to jAssemblyMove
 
 \clearpage
 \section{Parameters and data}
-In the \textit{Data} view, we set both tool frames relative to \texttt{flange} and entered the offsets from the handout~[1], in millimetres and degrees, as \texttt{tLateral = (30, 30, 170, -90, 44, -90)} and \texttt{tTip = (-30, -30, 175, 0, 0, -134)}. The handout labels the solenoid output \texttt{bOut0}. In SRS, we assigned the controller alias \texttt{io:valve1[0]} to both tools. VAL3 operates the valve through \texttt{open()} and \texttt{close()}, leaving \texttt{physicalIO} to handle the sensor inputs and, in L2 and L3, the feeder output.
+In the \textit{Data} view, we set both tool frames relative to \texttt{flange} and entered these offsets in millimetres and degrees: \texttt{tLateral = (30, 30, 170, -90, 44, -90)} and \texttt{tTip = (-30, -30, 175, 0, 0, -134)}. In SRS, we assigned the controller alias \texttt{io:valve1[0]} to both tools. VAL3 operates the valve through \texttt{open()} and \texttt{close()}, leaving \texttt{physicalIO} to handle the sensor inputs and, in L2 and L3, the feeder output.
 
 \begin{compactitems}
 \item \textbf{Positions.} After teaching the poses, we entered their joint values in the application's \textit{Data} view. For the calculated approaches, \texttt{start} converts the taught pose with \texttt{jointToPoint}, adds 60\,mm along the Z axis of \texttt{world} and converts back with \texttt{pointToJoint}. This gives the piston pickup approaches in L2 and L3 and the sensor check approaches in L3. The \texttt{world} frame has zero translation and rotation.
@@ -146,14 +146,14 @@ The cylinder pickup sensor is \texttt{bIn2}. The feeder uses \texttt{bIn14} and 
 In L2 and L3, the even indices of \texttt{jPistonPick} hold the pickup approaches calculated at startup. In L3, \texttt{start} also fills \texttt{jCheckApproach}.
 
 \section{Safety and limitations}
-Before moving in L2 or L3, the program checks that each matrix approach is higher than its placement pose. It also checks that it can calculate joint values for the generated approaches. These checks cover pose height and inverse kinematics. The paths between poses still need to be checked in the cell. The handout sets a maximum programmed \texttt{vel} of 30 and calls for a 10\% MCP speed override on the first run~[1].
+Before moving in L2 or L3, the program checks that each matrix approach is higher than its placement pose. It also checks that it can calculate joint values for the generated approaches. These checks cover pose height and inverse kinematics. The paths between poses still need to be checked in the cell. For the first run, set the MCP speed override to 10\% and keep the programmed \texttt{vel} at or below 30.
 
 The \texttt{stop} routine ends the I/O task and resets pending motion. In L2 and L3 it clears the feeder command and writes the retract output when physical I/O was ready. The routine leaves the gripper in its current state and does not send the robot back to \texttt{jStart}. We empty the matrix before restarting because the program resets the counter and begins again at slot 0.
 
-The sensor waits have no timeouts. A missing signal can leave the program waiting, with the current step shown on the MCP. The tool sensor in L3 checks for a piston before pickup. The program has no grip or insertion feedback to detect a dropped part or an incomplete insertion. Keep fingers clear of the pneumatic gripper, as the handout warns~[1].
+The sensor waits have no timeouts. A missing signal can leave the program waiting, with the current step shown on the MCP. The tool sensor in L3 checks for a piston before pickup. The program has no grip or insertion feedback to detect a dropped part or an incomplete insertion. Keep fingers clear of the pneumatic gripper.
 
 \section{Execution results}
-We demonstrated Level 3 on the physical TX60. The links below include that run and one simulation recording for each level.
+We demonstrated Level 3 on the physical TX60. The links below include that run and one simulation recording for each level. The screenshots show the controller messages at the end of each cycle.
 
 \href{https://ugirona-my.sharepoint.com/shared?listurl=%2Fpersonal%2Fu6120632%5Fudg%5Fedu%2FDocuments\&id=%2Fpersonal%2Fu6120632%5Fudg%5Fedu%2FDocuments%2FIFRoS%2FFIRST%20YEAR%2FFIRST%20SEMESTER%2FROBOT%20MANIPULATION%2FLABS%2FLAB2%2F2B%2FVideo%5FLab2B%5FL1%5FCompleted%2Emp4\&parent=%2Fpersonal%2Fu6120632%5Fudg%5Fedu%2FDocuments%2FIFRoS%2FFIRST%20YEAR%2FFIRST%20SEMESTER%2FROBOT%20MANIPULATION%2FLABS%2FLAB2%2F2B\&viewid=a589e0bd%2D7830%2D4595%2Db4c8%2D98eff2a8454c}{\textcolor{blue}{Simulation video of Level 1}}\\
 \href{https://ugirona-my.sharepoint.com/shared?listurl=%2Fpersonal%2Fu6120632%5Fudg%5Fedu%2FDocuments\&id=%2Fpersonal%2Fu6120632%5Fudg%5Fedu%2FDocuments%2FIFRoS%2FFIRST%20YEAR%2FFIRST%20SEMESTER%2FROBOT%20MANIPULATION%2FLABS%2FLAB2%2F2B%2FVideo%5FLab2B%5FL2%5FCompleted%2Emp4\&parent=%2Fpersonal%2Fu6120632%5Fudg%5Fedu%2FDocuments%2FIFRoS%2FFIRST%20YEAR%2FFIRST%20SEMESTER%2FROBOT%20MANIPULATION%2FLABS%2FLAB2%2F2B\&viewid=a589e0bd%2D7830%2D4595%2Db4c8%2D98eff2a8454c}{\textcolor{blue}{Simulation video of Level 2}}\\
@@ -161,16 +161,34 @@ We demonstrated Level 3 on the physical TX60. The links below include that run a
 \href{https://ugirona-my.sharepoint.com/:v:/g/personal/u6120632_udg_edu/IQB0-cyTFBW2Qpe8Q7WLH_KqAZvhWM6CXKhk72QCg4W5nkk?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0\&e=b5H5iD}{\textcolor{blue}{Real robot video of Level 3}}\\
 % \href{https://ugirona-my.sharepoint.com/:f:/g/personal/u6120632_udg_edu/IgA0F86SaW9USKY2_VVVnv8GAfc1SAe6j27M9-xnFOma9IE?e=akt6df}{\textcolor{blue}{Shared video folder (UdG sign-in)}}
 
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.32\linewidth}
+\centering
+\includegraphics[width=\linewidth]{img/Photo_Lab2B_L1_Completed.jpeg}
+\caption{Controller messages at the end of Level 1.}
+\label{fig:res-l1}
+\end{minipage}\hfill%
+\begin{minipage}[t]{0.32\linewidth}
+\centering
+\includegraphics[width=\linewidth]{img/Photo_Lab2B_L2_Completed.jpeg}
+\caption{Controller messages at the end of Level 2.}
+\label{fig:res-l2}
+\end{minipage}\hfill%
+\begin{minipage}[t]{0.32\linewidth}
+\centering
+\includegraphics[width=\linewidth]{img/Photo_Lab2B_L3_Completed.jpeg}
+\caption{Controller messages at the end of Level 3.}
+\label{fig:res-l3}
+\end{minipage}
+\end{figure}
+
 \section{Improvements}\label{sec:improvements}
 During the physical run, the wrist made a wide turn between the piston pickup and the approach to the cylinder. In simulation we traced the turn to the taught insertion poses, which used a different wrist configuration from the pickup. We kept the tool pose at each of the two insertion points and changed the wrist configuration to reduce the turn.
 
 We also saw irregular motion during the short linear insertion near full arm extension. The revised L3 code uses \texttt{movej} for insertion and withdrawal. The motion was smoother in simulation. The revised path still needs to be checked on the physical robot. To recover a straight insertion, we would first look for a taught pose and wrist configuration that keep the arm away from the singular region.
 
 Each empty tray slot adds a move to the next check approach and a descent to the sensing pose. A shorter search path would be useful if it can keep the tool clear of the tray and the remaining pistons.
-
-\begin{thebibliography}{1}
-    \bibitem{lesson} Robot Manipulation, \emph{Pick and Place with the St\"aubli TX60}, lab handout, sections 2--4.
-    \end{thebibliography}
 
 \clearpage
 \appendix
