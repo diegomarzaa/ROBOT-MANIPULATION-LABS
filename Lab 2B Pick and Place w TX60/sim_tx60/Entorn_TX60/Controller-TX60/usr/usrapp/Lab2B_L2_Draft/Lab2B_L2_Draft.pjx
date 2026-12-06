@@ -10,7 +10,7 @@
     <program file="stop.pgx"/>
   </programSection>
   <dataSection>
-    <data file="Lab2B_Level2.dtx"/>
+    <data file="Lab2B_L2_Draft.dtx"/>
   </dataSection>
   <aliasSection>
     <alias name="io" interface="io" autoload="true"/>

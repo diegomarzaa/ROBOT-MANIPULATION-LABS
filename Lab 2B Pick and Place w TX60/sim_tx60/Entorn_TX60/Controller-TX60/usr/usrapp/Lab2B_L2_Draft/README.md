@@ -1,7 +1,9 @@
-# Lab2B_Level2 — cuatro montajes con alimentación automática
+# Lab2B_L2_Draft — cuatro montajes con alimentación automática
 
-**Level 1 sigue en `../Lab2B/Lab2B.pjx`, sin modificar sus archivos.**
-Esta versión nueva se abre con **`Lab2B_Level2.pjx`**. Cargar la carpeta
+Versión anterior. La aplicación final del nivel 2 es [Lab2B_L2](../Lab2B_L2/Lab2B_L2.pjx).
+
+**Level 1 sigue en `../Lab2B_L1/Lab2B_L1.pjx`, sin modificar sus archivos.**
+Esta versión nueva se abre con **`Lab2B_L2_Draft.pjx`**. Cargar la carpeta
 completa, con su DTX y los seis PGX; no mezclar archivos entre aplicaciones.
 Solo debe ejecutarse una aplicación sobre el mismo robot y las mismas E/S.
 
@@ -121,7 +123,7 @@ con el TCP lateral en la simulación y en la célula correspondiente.
 
 ## Pistones pendientes: qué enseñar
 
-En Data de **Lab2B_Level2**, completar `jPistonPick`, tipo joint de seis ejes,
+En Data de **Lab2B_L2_Draft**, completar `jPistonPick`, tipo joint de seis ejes,
 **ocho valores**. Se conserva el convenio par/impar:
 
 | Pistón | Aproximación | Recogida |

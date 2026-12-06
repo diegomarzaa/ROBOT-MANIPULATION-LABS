@@ -17,7 +17,7 @@
   // Excepcion: jStart contiene dos posturas iniciales; solo se usa [0].
   userPage()
   cls()
-  putln("DBG START - New execution of Lab2B")
+  putln("DBG START - New execution of Lab2B_L1")
 
   // Fijamos el modo hasta el siguiente arranque, como en Lab2A_new.
   // La tarea anterior se elimina si existe; no escribe ninguna salida.
@@ -39,9 +39,9 @@
   if physicalRun
     taskCreate "physicalIO", 10, physicalIO()
     wait(ioReady == true)
-    putln("Lab2B - Level 1 - PHYSICAL")
+    putln("Lab2B_L1 - Level 1 - PHYSICAL")
   else
-    putln("Lab2B - Level 1 - MANUAL SIMULATION")
+    putln("Lab2B_L1 - Level 1 - MANUAL SIMULATION")
   endIf
   if physicalRun
     open(tLateral)

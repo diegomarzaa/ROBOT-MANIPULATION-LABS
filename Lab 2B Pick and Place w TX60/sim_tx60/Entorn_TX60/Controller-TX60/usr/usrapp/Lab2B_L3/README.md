@@ -1,7 +1,7 @@
 # Lab2B_L3 — búsqueda de pistones con sensor
 
 Abrir **Lab2B_L3.pjx**, con toda esta carpeta y la biblioteca io del
-controlador. Aplicación separada de Lab2B_IsmaL2, que permanece intacta.
+controlador. Aplicación separada de Lab2B_L2, que permanece intacta.
 Solo ejecutar una aplicación sobre la celda.
 
 Implementa el apartado 3.3 de lesson2b.pdf: detectar pistones ausentes con
@@ -88,7 +88,7 @@ comenzar con matriz vacía y estación preparada. No hay reanudación automátic
 Ajuste posterior solicitado: mApproachSpeed.vel=27 frente a nominal 30,
 tmax=300 mm/s y rmax=90 grados/s. Inserción ajustada después a vel=20,
 tmax=100 mm/s y rmax=60 grados/s. Mismas aceleraciones y paradas; velocidad real dependiente
-del override, límites y trayectoria. Ajuste compartido con Lab2B_IsmaL2.
+del override, límites y trayectoria. Ajuste compartido con Lab2B_L2.
 
 Comprobados XML s6.8, nombres de hasta 15 caracteres, referencias,
 conservación de joints y de Level 2. Flujo PGX probado con E/S e IK ficticias:

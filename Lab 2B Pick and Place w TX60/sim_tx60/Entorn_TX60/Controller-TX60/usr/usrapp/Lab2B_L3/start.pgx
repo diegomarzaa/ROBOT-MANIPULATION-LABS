@@ -18,7 +18,7 @@
   // LEVEL 3: ALIMENTAR, MONTAR Y COLOCAR CUATRO CONJUNTOS
   // ============================================================
   // Adaptacion Level 2 de la estructura de Isma; originales preservados.
-  // Lab2B (Level 1) y Lab2B_Level2 permanecen sin modificar.
+  // Lab2B_L1 (Level 1) y Lab2B_L2_Draft permanecen sin modificar.
   // Matriz VACIA. Los huecos sin piston se detectan y se omiten.
   // simulation=true: sensores manuales, sin acceso a pines.
   // simulation=false: bIn2/14/15, bOut10 y pinza valve1.

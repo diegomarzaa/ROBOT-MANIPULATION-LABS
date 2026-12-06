@@ -1,4 +1,4 @@
-# Lab2B - Level 1, simulación manual y físico
+# Lab2B_L1 - Level 1, simulación manual y físico
 
 Una sola aplicación y un solo montaje: cilindro del dispensador, pistón de
 la bandeja, inserción en la estación y conjunto a la rampa final.
@@ -8,7 +8,7 @@ Se mantiene la filosofía de `Lab2A_new`: nombres claros, bloques comentados,
 
 ## Elegir el modo
 
-Abrir **`Lab2B.pjx`** y cargar **la aplicación completa**, incluyendo el DTX
+Abrir **`Lab2B_L1.pjx`** y cargar **la aplicación completa**, incluyendo el DTX
 y los tres PGX. Recargar desde disco antes de guardar desde una ventana de
 SRS que todavía tenga la versión anterior. Así se evitan los errores
 `invalid name` por cargar código nuevo con datos antiguos.

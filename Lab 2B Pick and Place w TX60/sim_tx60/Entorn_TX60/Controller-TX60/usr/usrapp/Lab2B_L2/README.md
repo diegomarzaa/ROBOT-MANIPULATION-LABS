@@ -1,14 +1,14 @@
-# Lab2B_IsmaL2 — versión integrada para probar
+# Lab2B_L2 — aplicación final del nivel 2
 
-Nombre acortado tras el log de VAL3Check: sustituye a Lab2B_Isma_Level2.
+Esta aplicación integra la versión de nivel 2 de Isma.
 Recargar la aplicación desde el nuevo PJX; la entrada antigua de SRS ya
 no apunta a una carpeta existente. Identificadores acortados: jAssemblyMove,
 pistonLift, pistonApproach, placeCylinder e insertPiston. No se han cambiado
 los ángulos ni las velocidades al corregir los nombres.
 
-Abrir **Lab2B_IsmaL2.pjx**, cargando esta carpeta completa y su alias
+Abrir **Lab2B_L2.pjx**, cargando esta carpeta completa y su alias
 a la biblioteca `io`. Solo ejecutar una aplicación sobre la celda.
-Lab2B (Level 1) y Lab2B_Level2 (preparación anterior) quedan preservadas.
+Lab2B_L1 (Level 1) y Lab2B_L2_Draft (preparación anterior) quedan preservadas.
 
 Se toma de Isma la organización en `feedCylinder`, `placeCylinder`,
 `insertPiston` y `placeInMatrix`. Se conservan nuestros nombres,

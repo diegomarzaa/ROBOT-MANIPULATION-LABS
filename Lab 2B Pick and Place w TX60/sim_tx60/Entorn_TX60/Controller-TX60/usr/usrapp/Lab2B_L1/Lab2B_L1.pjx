@@ -7,7 +7,7 @@
     <program file="physicalIO.pgx" />
   </programSection>
   <dataSection>
-    <data file="Lab2B.dtx" />
+    <data file="Lab2B_L1.dtx" />
   </dataSection>
   <aliasSection>
     <alias name="io" interface="io" autoload="true" />

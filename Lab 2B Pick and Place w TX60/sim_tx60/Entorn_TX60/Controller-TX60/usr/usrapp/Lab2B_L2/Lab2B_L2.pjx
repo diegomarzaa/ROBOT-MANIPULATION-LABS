@@ -11,7 +11,7 @@
     <program file="stop.pgx"/>
   </programSection>
   <dataSection>
-    <data file="Lab2B_IsmaL2.dtx"/>
+    <data file="Lab2B_L2.dtx"/>
   </dataSection>
   <aliasSection>
     <alias name="io" interface="io" autoload="true"/>
